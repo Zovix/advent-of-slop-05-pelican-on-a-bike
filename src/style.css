@@ -1,0 +1,428 @@
+/* Page chrome around the scene. The scene itself is SVG; everything you read or click is HTML on top of it. */
+
+:root {
+  --ink: #1b1a17;
+  --paper: #f6ecd6;
+  --gold: #e2ab2f;
+  --red: #b8232f;
+  --green: #0f3b2d;
+  --hud: rgba(16, 20, 34, 0.72);
+  --edge: rgba(246, 236, 214, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: linear-gradient(#05091a, #111c38);
+  color: var(--paper);
+  font: 400 1rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The scene fills the window and letterboxes itself; the bars take the colour of the deep night. */
+#app > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- head-up display */
+
+.hud {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 2.4rem 0.9rem 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  background: var(--hud);
+  border: 1px solid var(--edge);
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  backdrop-filter: blur(3px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.street {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.street small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.75;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.parcels {
+  display: flex;
+  gap: 0.22rem;
+  margin-top: 0.35rem;
+}
+
+.parcel {
+  width: 0.85rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  background: var(--red);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  position: relative;
+}
+
+.parcel::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--gold);
+}
+
+.parcel.done {
+  background: var(--gold);
+}
+
+.parcel.done::before {
+  background: var(--red);
+}
+
+.tally {
+  text-align: right;
+}
+
+.score {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.combo {
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  min-height: 1.1em;
+}
+
+.combo.hot {
+  color: #ffd479;
+  opacity: 1;
+}
+
+/* The clock and the timer share the middle of the bar. */
+.clock {
+  text-align: center;
+  min-width: 9rem;
+}
+
+.clock b {
+  font-size: 1.05rem;
+}
+
+.clock small {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.timer {
+  height: 0.4rem;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: rgba(246, 236, 214, 0.18);
+  overflow: hidden;
+}
+
+.timer > i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--green);
+  background: linear-gradient(90deg, #2f7d5c, var(--gold));
+  transform-origin: left center;
+}
+
+.timer.low > i {
+  background: linear-gradient(90deg, #d05a2a, var(--red));
+}
+
+/* ---------------------------------------------------------------- controls */
+
+.controls {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  display: flex;
+  gap: 0.4rem;
+  pointer-events: auto;
+}
+
+button.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  background: var(--hud);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  backdrop-filter: blur(3px);
+}
+
+button.toggle:hover {
+  border-color: var(--gold);
+}
+
+button.toggle b {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+button.toggle kbd {
+  font: inherit;
+  font-size: 0.72rem;
+  opacity: 0.6;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  padding: 0 0.25rem;
+}
+
+.hint {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: var(--hud);
+  border: 1px solid var(--edge);
+  font-size: 0.82rem;
+}
+
+.paused {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--hud);
+  border: 1px solid var(--edge);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.paused[hidden] {
+  display: none;
+}
+
+.hint kbd {
+  font: inherit;
+  font-size: 0.78rem;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  padding: 0 0.3rem;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ---------------------------------------------------------------- overlays */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(6, 10, 24, 0.55), rgba(6, 10, 24, 0.88));
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.sheet {
+  max-width: 34rem;
+  margin: 1rem;
+  padding: 1.4rem 1.6rem;
+  background: rgba(12, 18, 34, 0.9);
+  border: 1px solid var(--edge);
+  border-radius: 0.9rem;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.sheet h1 {
+  margin: 0 0 0.2rem;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  color: var(--gold);
+}
+
+.sheet h1 em {
+  display: block;
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper);
+  opacity: 0.7;
+}
+
+.sheet p {
+  margin: 0.6rem 0;
+}
+
+.sheet ul {
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  display: inline-block;
+}
+
+.sheet li {
+  margin: 0.22rem 0;
+}
+
+.sheet li kbd {
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  padding: 0.05rem 0.35rem;
+  background: rgba(246, 236, 214, 0.08);
+}
+
+.sheet .big {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1.1;
+}
+
+.go {
+  margin-top: 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+  background: var(--red);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #7c1620;
+}
+
+.go:hover {
+  background: #cf2b38;
+}
+
+.go:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #7c1620;
+}
+
+.footnote {
+  margin-top: 0.8rem;
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+
+/* ---------------------------------------------------------------- scene animation */
+
+/* The string lights on the houses that are waiting for a present. Staggered so they twinkle out of step. */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.bulb {
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+
+.pop {
+  animation: rise 1.5s ease-out forwards;
+  font: 700 1.35rem/1 system-ui, sans-serif;
+  paint-order: stroke;
+  stroke: rgba(10, 14, 26, 0.75);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+@keyframes puff {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -60px) scale(1.5);
+  }
+}
+
+.smoke {
+  animation: puff 5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb,
+  .smoke {
+    animation: none;
+  }
+}
